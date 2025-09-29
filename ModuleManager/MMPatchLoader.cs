@@ -34,6 +34,7 @@ namespace ModuleManager
         public static bool keepPartDB = false;
 
         private static readonly KeyValueCache<string, Regex> regexCache = new KeyValueCache<string, Regex>();
+        private static readonly KeyValueCache<string, Regex> wildcardCache = new KeyValueCache<string, Regex>();
 
         private string configSha;
         private readonly Dictionary<string, string> filesSha = new Dictionary<string, string>();
@@ -1451,7 +1452,7 @@ namespace ModuleManager
                         {
                             string[] split = value.Split(value[0]);
 
-                            Regex replace = regexCache.Fetch(split[1], delegate
+                            Regex replace = regexCache.Fetch(split[1], () =>
                             {
                                 return new Regex(split[1]);
                             });
@@ -1657,12 +1658,13 @@ namespace ModuleManager
         {
             if (wildcard == null)
                 return true;
-            string pattern = "^" + Regex.Escape(wildcard).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";
 
-            Regex regex = regexCache.Fetch(pattern, delegate
+            var regex = wildcardCache.Fetch(wildcard, wildcard =>
             {
+                string pattern = "^" + Regex.Escape(wildcard).Replace(@"\*", ".*").Replace(@"\?", ".") + "$";
                 return new Regex(pattern);
             });
+
             return regex.IsMatch(s);
         }
 

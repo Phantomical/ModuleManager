@@ -11,7 +11,7 @@ namespace ModuleManager.Collections
         public TValue Fetch(TKey key, Func<TValue> createValue)
         {
             if (createValue == null) throw new ArgumentNullException(nameof(createValue));
-            lock(lockObject)
+            lock (lockObject)
             {
                 if (dict.TryGetValue(key, out TValue value))
                 {
@@ -20,6 +20,24 @@ namespace ModuleManager.Collections
                 else
                 {
                     TValue newValue = createValue();
+                    dict.Add(key, newValue);
+                    return newValue;
+                }
+            }
+        }
+
+        public TValue Fetch(TKey key, Func<TKey, TValue> createValue)
+        {
+            if (createValue == null) throw new ArgumentNullException(nameof(createValue));
+            lock (lockObject)
+            {
+                if (dict.TryGetValue(key, out TValue value))
+                {
+                    return value;
+                }
+                else
+                {
+                    TValue newValue = createValue(key);
                     dict.Add(key, newValue);
                     return newValue;
                 }
